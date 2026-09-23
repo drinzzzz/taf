@@ -164,17 +164,31 @@ def _build_layout_dxf_core(project, standard, facilities, spaces, basemap) -> by
 
     # ═══ 点位尺寸与样式的单一位置 (2026-09-23 用户口径) ═══
     # ① 点位符号与文字放大到 2× ② 编号统一 P#-##-## (与 pptx 成果一致)
-    # ③ 区域/编号文字用 TAF-CN (默认 Standard 打开会显示问号) ④ 每点「圆圈+符号+编号」合并为单一 block
+    # ③ 编号文字用 TAF-CN (默认 Standard 打开会显示问号) ④ 每点「圆圈+符号+编号」合并为单一 block
+    # ⑤ 点位不再带中文文字 (2026-09-23 二次口径: 只有防滑点位带字很怪, 全部去掉)
     SYM_SIZE = 12.0      # 符号外接尺寸 (原 6.0)
     RING_R   = 10.0      # 点位外圈圆圈半径 (新增)
     LABEL_H  = 12.0      # 编号文字高度 (原 6.0)
-    AREA_H   = 10.0      # 区域文字高度 (原 5.0)
     cn_style = 'TAF-CN'
     if cn_style not in doc.styles:
         doc.styles.new(cn_style, dxfattribs={'font': 'txt.shx', 'bigfont': 'gbcbig.shx'})
     if "TAF-LABEL" not in doc.layers:
         doc.layers.add(name="TAF-LABEL", color=colors.CYAN)
     from ezdxf.enums import TextEntityAlignment
+
+    def _valid_points(f):
+        """布点口径单一位置: placements 内 x/y 齐全才算一处; 无则回退旧 position 单点.
+        图例「已布 N 处」与图上实际 block 数共用此函数, 杜绝两处口径不一致."""
+        pts = []
+        for pl in (getattr(f, "placements", None) or []):
+            p = pl.position or {}
+            if p.get("x") is not None and p.get("y") is not None:
+                pts.append((float(p["x"]), float(p["y"]), pl.seq))
+        if not pts:
+            pos = f.position or {}
+            if pos.get("x") is not None and pos.get("y") is not None:
+                pts.append((float(pos["x"]), float(pos["y"]), 1))
+        return pts
 
     # ═══ 设施布点: 每设施独立图层 + Maki 符号 (P0: 支持一设施多实例 placements) ═══
     # 每个标准项一个图层: TAF-FACILITY-P1-02-PUBLIC-FOUNTAIN
@@ -185,17 +199,9 @@ def _build_layout_dxf_core(project, standard, facilities, spaces, basemap) -> by
             continue
         sym = _maki.get(item_id)
         # P0 多实例: 优先读 placements; 空则回退旧 f.position (兼容既有数据)
-        points = []
-        pls = getattr(f, "placements", None) or []
-        for pl in pls:
-            p = pl.position or {}
-            if p.get("x") is not None and p.get("y") is not None:
-                points.append((float(p["x"]), float(p["y"]), pl.seq))
+        points = _valid_points(f)
         if not points:
-            pos = f.position or {}
-            if pos.get("x") is None or pos.get("y") is None:
-                continue  # 未布点
-            points.append((float(pos["x"]), float(pos["y"]), 1))
+            continue  # 未布点
         hexcol = _item_colors.get(item_id)          # 🔴 18 项逐项色 (hex)
         color = 7                                   # ACI 兜底; 视觉以 TrueColor 呈现
         layer_name = sym["layer"] if sym else f"TAF-FACILITY-{item_id}"
@@ -204,10 +210,7 @@ def _build_layout_dxf_core(project, standard, facilities, spaces, basemap) -> by
             if hexcol:
                 _tc(doc.layers.get(layer_name), hexcol)
 
-        # ── 区域型 (P1-01 防滑处理区): 保留中文文字标注, 字体统一 TAF-CN ──
-        area_text = _area_items.get(item_id)
-
-        # 符号 block (复用): 放大到 SYM_SIZE
+        # ── 符号 block (复用): 放大到 SYM_SIZE ──
         sym_block_name = None
         if sym and sym.get("path"):
             sym_block_name = f"SYM_{item_id.replace('-', '_')}"
@@ -230,13 +233,6 @@ def _build_layout_dxf_core(project, standard, facilities, spaces, basemap) -> by
                     if hexcol:
                         _tc(ring, hexcol)
                     blk.add_blockref(sym_block_name, (0, 0), dxfattribs={"layer": "0"})
-                if area_text:
-                    at = blk.add_text(area_text, dxfattribs={
-                        "layer": "0", "color": color, "height": AREA_H, "style": cn_style,
-                    })
-                    at.set_placement((0, RING_R + AREA_H * 0.6), align=TextEntityAlignment.MIDDLE_CENTER)
-                    if hexcol:
-                        _tc(at, hexcol)
                 lab = blk.add_text(f"{item_id}-{int(seq):02d}", dxfattribs={
                     "layer": "0", "color": color, "height": LABEL_H, "style": cn_style,
                 })
@@ -319,18 +315,18 @@ def _build_layout_dxf_core(project, standard, facilities, spaces, basemap) -> by
             continue
         sym = _maki.get(item_id)
         lname = sym['layer'] if sym else f'TAF-FACILITY-{item_id}'
-        cnt = sum(1 for pl in (getattr(f, 'placements', None) or [])
-                  if (pl.position or {}).get('x') is not None)
-        if not cnt and not (f.position or {}).get('x'):
+        # 🔴 与图上布点同一口径 (_valid_points): 保证「已布 N 处」= 图上实际 block 数
+        cnt = len(_valid_points(f))
+        if not cnt:
             continue
         fac_meta[lname] = (item_id, f.name, cnt, sym)
     for lname in sorted(fac_meta):
         item_id, fname, cnt, sym = fac_meta[lname]
         hexv = _item_colors.get(item_id, 7)     # 🔴 18 项逐项色 (hex)
-        if item_id in _area_items:
-            kind = 'area'
-        elif sym and sym.get('path'):
-            kind = 'symbol'
+        if sym and sym.get('path'):
+            kind = 'symbol'      # 🔴 有符号就画真符号 (含 P1-01 防滑处理区; 旧版画「区」字为错)
+        elif item_id in _area_items:
+            kind = 'area'        # 无符号兜底: 空心方块
         else:
             kind = 'circle'
         rows.append([lname, f'{item_id} {fname}', hexv, kind, f'已布 {cnt} 处'])
@@ -353,18 +349,20 @@ def _build_layout_dxf_core(project, standard, facilities, spaces, basemap) -> by
     if bb is None:
         bb = [0, 0, 5895, 4495]
 
-    lx = bb[2] + 90
-    col_seq, col_layer, col_sw, col_cn, col_color, col_desc = 0, 34, 204, 252, 364, 414
-    row_h = 13
-    y = bb[3] - 30
-    _add_cn(lx, y, 16, f'{project.name} — 设施布点图例索引 ({project.code})')
-    y -= row_h + 6
+    lg = 2.0                                  # 🔴 图例整体倍率 (2026-09-23 用户口径: 放大 2 倍)
+    lx = bb[2] + 90 * lg
+    col_seq, col_layer, col_sw, col_cn, col_color, col_desc = [v * lg for v in (0, 34, 204, 252, 364, 414)]
+    row_h = 13 * lg
+    gap = 3 * lg
+    y = bb[3] - 30 * lg
+    _add_cn(lx, y, 16 * lg, f'{project.name} — 设施布点图例索引 ({project.code})')
+    y -= row_h + 6 * lg
     hdr = ['序号', '图层名', '图例', '中文名称', '颜色', '说明']
     hx = [col_seq, col_layer, col_sw, col_cn, col_color, col_desc]
     for i, h in enumerate(hdr):
-        _add_cn(lx + hx[i], y - 5, 7, h, color=3)
+        _add_cn(lx + hx[i], y - 5 * lg, 7 * lg, h, color=3)
     y -= row_h
-    msp.add_line((lx, y + 3), (lx + 700, y + 3), dxfattribs={'layer': 'TAF-LEGEND', 'color': 8})
+    msp.add_line((lx, y + gap), (lx + 700 * lg, y + gap), dxfattribs={'layer': 'TAF-LEGEND', 'color': 8})
 
     def _swatch(cx, cy, kind, color, layer_name, hexcol=None):
         def _w(e):
@@ -372,42 +370,48 @@ def _build_layout_dxf_core(project, standard, facilities, spaces, basemap) -> by
                 _tc(e, hexcol)
             return e
         if kind == 'face':
-            _w(msp.add_lwpolyline([(cx - 8, cy - 2.5), (cx + 8, cy - 2.5), (cx + 8, cy + 2.5), (cx - 8, cy + 2.5)],
-                               close=True, dxfattribs={'layer': 'TAF-LEGEND', 'color': color}))
-            _w(msp.add_line((cx - 8, cy - 2.5), (cx + 8, cy + 2.5), dxfattribs={'layer': 'TAF-LEGEND', 'color': color}))
+            _w(msp.add_lwpolyline([(cx - 8 * lg, cy - 2.5 * lg), (cx + 8 * lg, cy - 2.5 * lg),
+                                   (cx + 8 * lg, cy + 2.5 * lg), (cx - 8 * lg, cy + 2.5 * lg)],
+                                  close=True, dxfattribs={'layer': 'TAF-LEGEND', 'color': color}))
+            _w(msp.add_line((cx - 8 * lg, cy - 2.5 * lg), (cx + 8 * lg, cy + 2.5 * lg),
+                            dxfattribs={'layer': 'TAF-LEGEND', 'color': color}))
         elif kind == 'symbol':
             sym = fac_meta.get(layer_name, (None, None, None, None))[3]
             if sym:
-                pts3 = _svg_path_to_polylines(sym['path'], scale=3)
+                pts3 = _svg_path_to_polylines(sym['path'], scale=3 * lg)
                 if len(pts3) >= 3:
                     _w(msp.add_lwpolyline([(cx + qx, cy + qy) for qx, qy in pts3], close=True,
                                        dxfattribs={'layer': 'TAF-LEGEND', 'color': color}))
         elif kind == 'area':
-            t = _add_cn(cx - 2, cy - 3, 6, '区', color=color)
-            if hexcol:
-                _tc(t, hexcol)
+            # 🔴 兜底(该区域项无符号可用时): 空心方块; 有符号时走上支画真符号
+            _w(msp.add_lwpolyline([(cx - 7 * lg, cy - 3.5 * lg), (cx + 7 * lg, cy - 3.5 * lg),
+                                   (cx + 7 * lg, cy + 3.5 * lg), (cx - 7 * lg, cy + 3.5 * lg)],
+                                  close=True, dxfattribs={'layer': 'TAF-LEGEND', 'color': color}))
         elif kind == 'circle':
-            _w(msp.add_circle((cx, cy), radius=3, dxfattribs={'layer': 'TAF-LEGEND', 'color': color}))
+            _w(msp.add_circle((cx, cy), radius=3 * lg, dxfattribs={'layer': 'TAF-LEGEND', 'color': color}))
         else:  # line
             if _dashed(layer_name):
-                for dx0 in (-8, -2.5, 3):
-                    _w(msp.add_line((cx + dx0, cy), (cx + dx0 + 3.5, cy), dxfattribs={'layer': 'TAF-LEGEND', 'color': color}))
+                for dx0 in (-8 * lg, -2.5 * lg, 3 * lg):
+                    _w(msp.add_line((cx + dx0, cy), (cx + dx0 + 3.5 * lg, cy),
+                                    dxfattribs={'layer': 'TAF-LEGEND', 'color': color}))
             else:
-                _w(msp.add_line((cx - 8, cy), (cx + 8, cy), dxfattribs={'layer': 'TAF-LEGEND', 'color': color}))
+                _w(msp.add_line((cx - 8 * lg, cy), (cx + 8 * lg, cy),
+                                dxfattribs={'layer': 'TAF-LEGEND', 'color': color}))
 
     for idx, (layer_name, cn, colv, kind, desc) in enumerate(rows, start=1):
         hexcol = colv if (isinstance(colv, str) and colv.startswith('#')) else None
         dcol = 7 if hexcol else colv
-        _add_cn(lx + col_seq, y - 5, 5, str(idx))
-        t1 = _add_cn(lx + col_layer, y - 5, 5, layer_name, color=dcol)
+        _add_cn(lx + col_seq, y - 5 * lg, 5 * lg, str(idx))
+        t1 = _add_cn(lx + col_layer, y - 5 * lg, 5 * lg, layer_name, color=dcol)
         if hexcol: _tc(t1, hexcol)
-        _swatch(lx + col_sw + 14, y - 1, kind, dcol, layer_name, hexcol)
-        _add_cn(lx + col_cn, y - 5, 5, cn)
-        t2 = _add_cn(lx + col_color, y - 5, 5, hexcol if hexcol else f'{colv}{aci_cn.get(colv, "")}', color=dcol)
+        _swatch(lx + col_sw + 14 * lg, y - 1 * lg, kind, dcol, layer_name, hexcol)
+        _add_cn(lx + col_cn, y - 5 * lg, 5 * lg, cn)
+        t2 = _add_cn(lx + col_color, y - 5 * lg, 5 * lg, hexcol if hexcol else f'{colv}{aci_cn.get(colv, "")}', color=dcol)
         if hexcol: _tc(t2, hexcol)
-        _add_cn(lx + col_desc, y - 5, 5, desc)
+        _add_cn(lx + col_desc, y - 5 * lg, 5 * lg, desc)
         y -= row_h
-    msp.add_line((lx, y + 3 + row_h), (lx + 700, y + 3 + row_h), dxfattribs={'layer': 'TAF-LEGEND', 'color': 8})
+    # 🔴 收尾横线落在最后一行之下 (旧版写成 y+gap+row_h, 画到了末行上方 2026-09-23 用户报错)
+    msp.add_line((lx, y), (lx + 700 * lg, y), dxfattribs={'layer': 'TAF-LEGEND', 'color': 8})
 
     tmp = tempfile.NamedTemporaryFile(suffix=".dxf", delete=False)
     tmp_path = tmp.name
