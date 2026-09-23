@@ -162,6 +162,20 @@ def _build_layout_dxf_core(project, standard, facilities, spaces, basemap) -> by
             logger.warning("Maki 符号路径解析失败, 该符号块将为空: %s", str(path_d)[:60], exc_info=True)
             return []
 
+    # ═══ 点位尺寸与样式的单一位置 (2026-09-23 用户口径) ═══
+    # ① 点位符号与文字放大到 2× ② 编号统一 P#-##-## (与 pptx 成果一致)
+    # ③ 区域/编号文字用 TAF-CN (默认 Standard 打开会显示问号) ④ 每点「圆圈+符号+编号」合并为单一 block
+    SYM_SIZE = 12.0      # 符号外接尺寸 (原 6.0)
+    RING_R   = 10.0      # 点位外圈圆圈半径 (新增)
+    LABEL_H  = 12.0      # 编号文字高度 (原 6.0)
+    AREA_H   = 10.0      # 区域文字高度 (原 5.0)
+    cn_style = 'TAF-CN'
+    if cn_style not in doc.styles:
+        doc.styles.new(cn_style, dxfattribs={'font': 'txt.shx', 'bigfont': 'gbcbig.shx'})
+    if "TAF-LABEL" not in doc.layers:
+        doc.layers.add(name="TAF-LABEL", color=colors.CYAN)
+    from ezdxf.enums import TextEntityAlignment
+
     # ═══ 设施布点: 每设施独立图层 + Maki 符号 (P0: 支持一设施多实例 placements) ═══
     # 每个标准项一个图层: TAF-FACILITY-P1-02-PUBLIC-FOUNTAIN
     layer_sym_cache = {}   # layer name -> block name
@@ -190,45 +204,46 @@ def _build_layout_dxf_core(project, standard, facilities, spaces, basemap) -> by
             if hexcol:
                 _tc(doc.layers.get(layer_name), hexcol)
 
-        # 区域型: 文字标注 (非 blockref/圆)
-        if item_id in _area_items:
-            area_text = _area_items[item_id]
-            for x, y, seq in points:
-                t = msp.add_text(area_text, dxfattribs={
-                    "layer": layer_name, "color": color, "height": 5,
-                }).set_placement((x, y))
-                if hexcol:
-                    _tc(t, hexcol)
-            continue
+        # ── 区域型 (P1-01 防滑处理区): 保留中文文字标注, 字体统一 TAF-CN ──
+        area_text = _area_items.get(item_id)
+
+        # 符号 block (复用): 放大到 SYM_SIZE
+        sym_block_name = None
         if sym and sym.get("path"):
-            # 生成/复用 block
-            block_name = f"SYM_{item_id.replace('-', '_')}"
-            if block_name not in doc.blocks:
-                blk = doc.blocks.new(name=block_name)
-                poly = _svg_path_to_polylines(sym["path"], scale=6)
+            sym_block_name = f"SYM_{item_id.replace('-', '_')}"
+            if sym_block_name not in doc.blocks:
+                blk = doc.blocks.new(name=sym_block_name)
+                poly = _svg_path_to_polylines(sym["path"], scale=SYM_SIZE)
                 if len(poly) >= 3:
                     pl = blk.add_lwpolyline(poly, close=True, dxfattribs={"color": color, "layer": "0"})
                     if hexcol:
                         _tc(pl, hexcol)
-            for x, y, seq in points:
-                msp.add_blockref(block_name, (x, y), dxfattribs={"layer": layer_name})
-        else:
-            # fallback: 圆
-            for x, y, seq in points:
-                c = msp.add_circle(center=(x, y), radius=4, dxfattribs={"layer": layer_name, "color": color})
-                if hexcol:
-                    _tc(c, hexcol)
-        # 编号标签 (独立 TAF-LABEL 层, 便于统一关闭); 颜色随项 18 色 (TrueColor)
-        label_id = item_id.replace("P", "").replace("-", "")[:6]
-        if "TAF-LABEL" not in doc.layers:
-            doc.layers.add(name="TAF-LABEL", color=colors.CYAN)
+
+        # ── 每点一个 block: 外圈圆圈 + 符号 + 编号 (+ 区域文字) 合并 ⇒ 整体可选, 不再碎散 ──
         for x, y, seq in points:
-            txt = label_id if len(points) <= 1 else f"{label_id}-{seq}"
-            t = msp.add_text(txt, dxfattribs={
-                "layer": "TAF-LABEL", "color": color, "height": 6,
-            }).set_placement((x + 6, y + 4))
-            if hexcol:
-                _tc(t, hexcol)
+            pt_block = f"PT_{item_id.replace('-', '_')}_{int(seq):02d}"
+            if pt_block not in doc.blocks:
+                blk = doc.blocks.new(name=pt_block)
+                if sym_block_name:
+                    ring = blk.add_circle(center=(0, 0), radius=RING_R,
+                                          dxfattribs={"color": color, "layer": "0"})
+                    if hexcol:
+                        _tc(ring, hexcol)
+                    blk.add_blockref(sym_block_name, (0, 0), dxfattribs={"layer": "0"})
+                if area_text:
+                    at = blk.add_text(area_text, dxfattribs={
+                        "layer": "0", "color": color, "height": AREA_H, "style": cn_style,
+                    })
+                    at.set_placement((0, RING_R + AREA_H * 0.6), align=TextEntityAlignment.MIDDLE_CENTER)
+                    if hexcol:
+                        _tc(at, hexcol)
+                lab = blk.add_text(f"{item_id}-{int(seq):02d}", dxfattribs={
+                    "layer": "0", "color": color, "height": LABEL_H, "style": cn_style,
+                })
+                lab.set_placement((0, -RING_R - LABEL_H * 0.75), align=TextEntityAlignment.MIDDLE_CENTER)
+                if hexcol:
+                    _tc(lab, hexcol)
+            msp.add_blockref(pt_block, (x, y), dxfattribs={"layer": layer_name})
 
     # ═══ Legend 完善版: 序号|图层名|线型示例|中文名称|颜色|说明 (一行一层, 图框右侧独立表格) ═══
     # 覆盖: 图纸全部源图层 + 已布点设施层; 中文用 TAF-CN 样式 (txt.shx+gbcbig)
