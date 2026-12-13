@@ -1,0 +1,15 @@
+name: taf-guide-full
+title: TAF 人宠友好空间设计导则
+subtitle: 公共篇与八套体系分册（全册）
+edition: 版本 1.0 · 2026-10
+date: 2026-10-18
+chapters:
+  - common/*
+  - os/*
+  - ht/*
+  - re/*
+  - ho/*
+  - ap/*
+  - mc/*
+  - pk/*
+  - of/*

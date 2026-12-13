@@ -1,0 +1,344 @@
+# TAF 导则 · 章节清单（拼册契约）
+# 每章须独立可渲染、可单独抽取拼册；status: ready=已完稿, pending=待写。
+version: "1.0"
+updated: "2026-10-17"
+
+parts:
+  - id: common
+    title: 公共篇
+    dir: common
+    chapters:
+      - id: A01
+        title: 总则
+        file: 01-总则.md
+        order: 1
+        status: ready
+        applies_to: all
+      - id: A02
+        title: 术语与定义
+        file: 02-术语与定义.md
+        order: 2
+        status: ready
+        applies_to: all
+      - id: A03
+        title: 评估方法与等级
+        file: 03-评估方法与等级.md
+        order: 3
+        status: ready
+        applies_to: all
+      - id: A04
+        title: 引用标准
+        file: 04-引用标准.md
+        order: 4
+        status: ready
+        applies_to: all
+
+volumes:
+  - id: os
+    title: 开放式街区
+    standard: tafs_os_v1.1
+    version: "1.1.0"
+    order: 1
+    status: ready
+    chapters:
+      - id: P1
+        title: 公共空间物理环境
+        file: P1-公共空间物理环境.md
+        weight: 0.2
+        items: 7
+        status: ready
+      - id: P2
+        title: 商户参与与业态生态
+        file: P2-商户参与与业态生态.md
+        weight: 0.18
+        items: 6
+        status: ready
+      - id: P3
+        title: 运营管理与风险管控
+        file: P3-运营管理与风险管控.md
+        weight: 0.15
+        items: 7
+        status: ready
+      - id: P4
+        title: 动物福利、空间丰容与宠物体验
+        file: P4-动物福利、空间丰容与宠物体验.md
+        weight: 0.22
+        items: 8
+        status: ready
+      - id: P5
+        title: 公共教育与社区共建
+        file: P5-公共教育与社区共建.md
+        weight: 0.1
+        items: 4
+        status: ready
+      - id: P6
+        title: 历史建筑适配性
+        file: P6-历史建筑适配性.md
+        weight: 0.15
+        items: 4
+        status: ready
+  - id: mc
+    title: 封闭式购物中心
+    standard: tafs_mc_v1.0
+    version: "1.0.0"
+    order: 2
+    status: ready
+    chapters:
+      - id: P1
+        title: 公共空间物理环境
+        file: P1-公共空间物理环境.md
+        weight: 0.24
+        items: 6
+        status: ready
+      - id: P2
+        title: 商户参与与业态生态
+        file: P2-商户参与与业态生态.md
+        weight: 0.2
+        items: 5
+        status: ready
+      - id: P3
+        title: 运营管理与风险管控
+        file: P3-运营管理与风险管控.md
+        weight: 0.28
+        items: 8
+        status: ready
+      - id: P4
+        title: 动物福利与宠物体验
+        file: P4-动物福利与宠物体验.md
+        weight: 0.16
+        items: 5
+        status: ready
+      - id: P5
+        title: 宠物友好服务设施
+        file: P5-宠物友好服务设施.md
+        weight: 0.12
+        items: 3
+        status: ready
+  - id: ht
+    title: 酒店民宿
+    standard: tafs_ht_v1.0
+    version: "1.0.0"
+    order: 3
+    status: ready
+    chapters:
+      - id: P1
+        title: 物理安全与耐候性
+        file: P1-物理安全与耐候性.md
+        weight: 0.19
+        items: 7
+        status: ready
+      - id: P2
+        title: 环境健康与污染控制
+        file: P2-环境健康与污染控制.md
+        weight: 0.11
+        items: 4
+        status: ready
+      - id: P3
+        title: 运营风险与冲突管理
+        file: P3-运营风险与冲突管理.md
+        weight: 0.33
+        items: 13
+        status: ready
+      - id: P4
+        title: 动物福利与情感丰容
+        file: P4-动物福利与情感丰容.md
+        weight: 0.18
+        items: 7
+        status: ready
+      - id: P5
+        title: 宠物专属服务设施
+        file: P5-宠物专属服务设施.md
+        weight: 0.19
+        items: 7
+        status: ready
+  - id: ho
+    title: 它居居（自有住宅）
+    standard: tafs_ho_v1.0
+    version: "1.0.0"
+    order: 4
+    status: ready
+    chapters:
+      - id: P1
+        title: 物理安全与空间适配
+        file: P1-物理安全与空间适配.md
+        weight: 0.24
+        items: 7
+        status: ready
+      - id: P2
+        title: 环境健康与清洁便利性
+        file: P2-环境健康与清洁便利性.md
+        weight: 0.2
+        items: 6
+        status: ready
+      - id: P3
+        title: 多宠社交与领地分配
+        file: P3-多宠社交与领地分配.md
+        weight: 0.24
+        items: 6
+        status: ready
+      - id: P4
+        title: 动物福利与行为丰容
+        file: P4-动物福利与行为丰容.md
+        weight: 0.2
+        items: 6
+        status: ready
+      - id: P5
+        title: 物业与社区关系
+        file: P5-物业与社区关系.md
+        weight: 0.12
+        items: 3
+        status: ready
+  - id: re
+    title: 它租房（租赁住宅）
+    standard: tafs_re_v1.0
+    version: "1.0.0"
+    order: 5
+    status: ready
+    chapters:
+      - id: P1
+        title: 物理安全与空间适配
+        file: P1-物理安全与空间适配.md
+        weight: 0.16
+        items: 4
+        status: ready
+      - id: P2
+        title: 环境健康与清洁便利性
+        file: P2-环境健康与清洁便利性.md
+        weight: 0.16
+        items: 5
+        status: ready
+      - id: P3
+        title: 运营管理与租赁合规
+        file: P3-运营管理与租赁合规.md
+        weight: 0.32
+        items: 10
+        status: ready
+      - id: P4
+        title: 动物福利与基础丰容
+        file: P4-动物福利与基础丰容.md
+        weight: 0.16
+        items: 5
+        status: ready
+      - id: P5
+        title: 邻里与物业关系管理
+        file: P5-邻里与物业关系管理.md
+        weight: 0.2
+        items: 5
+        status: ready
+  - id: ap
+    title: 它公寓
+    standard: tafs_ap_v1.0
+    version: "1.0.0"
+    order: 6
+    status: ready
+    chapters:
+      - id: P1
+        title: 套内物理安全
+        file: P1-套内物理安全.md
+        weight: 0.16
+        items: 4
+        status: ready
+      - id: P2
+        title: 套内环境健康与清洁便利性
+        file: P2-套内环境健康与清洁便利性.md
+        weight: 0.18
+        items: 5
+        status: ready
+      - id: P3
+        title: 公共区域宠物管理
+        file: P3-公共区域宠物管理.md
+        weight: 0.22
+        items: 6
+        status: ready
+      - id: P4
+        title: 宠物长期福利与丰容
+        file: P4-宠物长期福利与丰容.md
+        weight: 0.13
+        items: 4
+        status: ready
+      - id: P5
+        title: 邻里共处与投诉预防
+        file: P5-邻里共处与投诉预防.md
+        weight: 0.08
+        items: 2
+        status: ready
+      - id: P6
+        title: 运营管理制度
+        file: P6-运营管理制度.md
+        weight: 0.23
+        items: 6
+        status: ready
+  - id: of
+    title: 它办公
+    standard: tafs_of_v1.0
+    version: "1.0.0"
+    order: 7
+    status: ready
+    chapters:
+      - id: P1
+        title: 物理安全与空间适配
+        file: P1-物理安全与空间适配.md
+        weight: 0.16
+        items: 4
+        status: ready
+      - id: P2
+        title: 环境健康与污染控制
+        file: P2-环境健康与污染控制.md
+        weight: 0.2
+        items: 6
+        status: ready
+      - id: P3
+        title: 运营管理与员工共治
+        file: P3-运营管理与员工共治.md
+        weight: 0.36
+        items: 9
+        status: ready
+      - id: P4
+        title: 动物福利与办公丰容
+        file: P4-动物福利与办公丰容.md
+        weight: 0.16
+        items: 4
+        status: ready
+      - id: P5
+        title: 社区关系与品牌形象
+        file: P5-社区关系与品牌形象.md
+        weight: 0.12
+        items: 3
+        status: ready
+  - id: pk
+    title: 它公园
+    standard: tafs_pk_v1.0
+    version: "1.0.0"
+    order: 8
+    status: ready
+    chapters:
+      - id: P1
+        title: 围栏安全与物理环境
+        file: P1-围栏安全与物理环境.md
+        weight: 0.24
+        items: 6
+        status: ready
+      - id: P2
+        title: 卫生与污染控制
+        file: P2-卫生与污染控制.md
+        weight: 0.17
+        items: 5
+        status: ready
+      - id: P3
+        title: 宠物体验与丰容
+        file: P3-宠物体验与丰容.md
+        weight: 0.22
+        items: 6
+        status: ready
+      - id: P4
+        title: 主人便利设施
+        file: P4-主人便利设施.md
+        weight: 0.13
+        items: 4
+        status: ready
+      - id: P5
+        title: 运营管理
+        file: P5-运营管理.md
+        weight: 0.24
+        items: 6
+        status: ready

@@ -1,0 +1,7 @@
+name: taf-guide-os
+title: 开放式街区分册
+subtitle: TAF 人宠友好空间设计导则 · 体系代码 OS
+edition: 版本 1.0 · 2026-10
+date: 2026-10-18
+chapters:
+  - os/*
