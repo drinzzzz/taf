@@ -33,7 +33,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from taf_standards_common import is_legacy_config, legacy_reasons, psql, psql_apply  # noqa: E402
 
 DEFAULT_DB = 'taf'
-DEFAULT_SNAP = pathlib.Path('/root/TAF/backups/standards-restore')
+_REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+DEFAULT_SNAP = _REPO_ROOT / 'backups' / 'standards-restore'
 REQ_KEYS = ('id', 'name', 'type', 'category', 'score_max',
             'scoring_criteria', 'affected_subjects', 'evaluation_method')
 OS_CODE = 'tafs_os_v1.1'
@@ -116,7 +117,7 @@ def validate(doc: dict, path: pathlib.Path, manifest: dict | None, force: bool) 
                    f'prerequisite_count={cfg.get("prerequisite_count")}/{pre}')
     notes.append(f'计数合规：total_items={len(items)}，必选={pre}')
 
-    sys.path.insert(0, '/root/TAF/backend')
+    sys.path.insert(0, str(_REPO_ROOT / 'backend'))
     from services.evaluation import EvaluationEngine
     eng = EvaluationEngine(cfg)
     full = eng.calculate_score([{'standard_item_id': i['id'], 'status': 'confirmed', 'quantity': 1}

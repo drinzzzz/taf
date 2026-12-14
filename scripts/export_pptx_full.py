@@ -7,8 +7,8 @@
   layer-Px-0X (18)             : 图框 + 该标准项点位符号+编号 (与 png 同内容)
 映射: 页 3840×2160, 内边距 2px (与 PNG/SVG 精确一致)
 """
-import sys, os, math, json
-sys.path.insert(0, '/root/TAF/scripts')
+import sys, os, math, json, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 import export_figures as ef
 from pptx import Presentation
 from pptx.util import Emu, Pt

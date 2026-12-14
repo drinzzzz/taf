@@ -18,7 +18,7 @@
 用法：
   taf-standards-export.py                  # 导出（写文件）
   taf-standards-export.py --check          # 只比对不写，输出 CONTENT_CHANGED=0|1
-  taf-standards-export.py --out-dir DIR    # 指定输出目录（默认 /root/TAF/standards）
+  taf-standards-export.py --out-dir DIR    # 指定输出目录（默认 <仓库>/standards）
   taf-standards-export.py --quiet
 """
 import argparse
@@ -33,7 +33,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from taf_standards_common import is_legacy_config, legacy_reasons, psql  # noqa: E402
 
 # 输出目录可用环境变量覆盖（供隔离测试/多环境使用），默认即生产目录
-DEFAULT_OUT = pathlib.Path(os.environ.get('TAF_STANDARDS_OUT', '/root/TAF/standards'))
+# 输出目录可用环境变量覆盖（供隔离测试/多环境使用），默认＝仓库内 standards/
+_REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+DEFAULT_OUT = pathlib.Path(os.environ.get('TAF_STANDARDS_OUT') or (_REPO_ROOT / 'standards'))
 DB = 'taf'
 SCHEMA_VERSION = 1
 GENERATOR = 'taf-standards-export.py v1'
@@ -201,7 +203,7 @@ python3.11 ~/.hermes/scripts/taf-standards-restore.py --file standards/tafs_ht_v
 python3.11 ~/.hermes/scripts/taf-standards-restore.py --file standards/tafs_ht_v1.0.json --apply
 ```
 
-恢复器默认**只校验不写**，`--apply` 才落库；写前自动留存快照（`/root/TAF/backups/standards-restore/`）。
+恢复器默认**只校验不写**，`--apply` 才落库；写前自动留存快照（`<仓库>/backups/standards-restore/`）。
 校验项：文件 md5 与清单一致、条目结构（3 档 5/3/0 + 长键齐）、Σ权重=1.0、单位项权重 ≤4%、
 计数自洽、引擎仿真（全确认 100 分 5★）、历史格式拒收、`tafs_os_v1.1`（兴顺里绑定件）默认拒写（需 `--allow-os`）。
 """

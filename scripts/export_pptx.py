@@ -2,8 +2,8 @@
 """TAF PPTX 生产导出 — basemap.pptx (v2: 经 LO 兼容性验证的样式组合)
 页面 3840×2160; 语义几何+图框+建筑编号; 无阴影; 原生可编辑形状
 """
-import sys, json
-sys.path.insert(0, '/root/TAF/scripts')
+import sys, json, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 import export_figures as ef
 from pptx import Presentation
 from pptx.util import Emu

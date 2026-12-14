@@ -54,10 +54,11 @@ python3.11 ~/.hermes/scripts/taf-standards-export.py --check    # 只比对：CO
 ## 恢复
 
 ```bash
-python3.11 ~/.hermes/scripts/taf-standards-restore.py --file standards/tafs_ht_v1.0.json --dry-run
-python3.11 ~/.hermes/scripts/taf-standards-restore.py --file standards/tafs_ht_v1.0.json --apply
+# 在仓库根执行（路径相对仓库，勿写死绝对目录）
+python3.11 scripts/standards/taf-standards-restore.py --file standards/tafs_ht_v1.0.json
+python3.11 scripts/standards/taf-standards-restore.py --file standards/tafs_ht_v1.0.json --apply
 ```
 
-恢复器默认**只校验不写**，`--apply` 才落库；写前自动留存快照（`/root/TAF/backups/standards-restore/`）。
+恢复器默认**只校验不写**（无需 `--dry-run`，省略 `--apply` 即校验），`--apply` 才落库；写前自动留存快照（默认 `<仓库>/backups/standards-restore/`，可用 `--snapshot-dir` 覆盖）。
 校验项：文件 md5 与清单一致、条目结构（3 档 5/3/0 + 长键齐）、Σ权重=1.0、单位项权重 ≤4%、
 计数自洽、引擎仿真（全确认 100 分 5★）、历史格式拒收、`tafs_os_v1.1`（兴顺里绑定件）默认拒写（需 `--allow-os`）。

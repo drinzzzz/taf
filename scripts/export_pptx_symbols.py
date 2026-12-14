@@ -3,14 +3,15 @@
 页1 白色描边勾勒; 页2 白色实心 + 内部细节镂空
 图标 path 整条解析(支持混合 M/m), 按跳跃断点拆分折线组, 避免假连线与负坐标
 """
-import sys, json, html as _html
+import sys, json, html as _html, pathlib
 from pptx import Presentation
 from pptx.util import Emu, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.oxml.ns import qn
 
-MAKI = json.load(open('/root/TAF/frontend/maki_symbols.json', encoding='utf-8'))['symbols']
+_ROOT = pathlib.Path(__file__).resolve().parents[1]
+MAKI = json.load(open(_ROOT / 'frontend/maki_symbols.json', encoding='utf-8'))['symbols']
 items = sorted(MAKI.keys())
 
 EMU = 9525.0

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """全量 SVG 重生成 (2px pad 版): 27 图"""
-import sys, json
-sys.path.insert(0, '/root/TAF/scripts')
+import sys, json, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 import export_figures as ef
 ef.maki = json.load(open(ef.MAKI_JSON, encoding='utf-8'))['symbols']
 ef.placements = json.load(open(ef.PLACE_JSON, encoding='utf-8'))

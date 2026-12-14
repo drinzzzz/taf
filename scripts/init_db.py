@@ -50,7 +50,7 @@ async def init_db():
         print("✅ 数据库表已创建")
 
     # Import seed data
-    seed_path = "/root/TAF/data/seed_data.json"
+    seed_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "seed_data.json")
     if os.path.exists(seed_path):
         with open(seed_path, "r") as f:
             seed = json.load(f)

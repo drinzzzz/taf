@@ -3,11 +3,12 @@
 从用户底图 DXF + DB 点位 → 单一 SVG(线稿, 透明背景, 以 TAF-DRAWING_BORDER 为图幅边界)
 模式: composite(全底图+全点位) / basemap(仅底图) / layer-<ITEM>(仅该点位层+图框)
 """
-import json, math, os, re, sys
+import json, math, os, pathlib, re, sys
 
+_ROOT = pathlib.Path(__file__).resolve().parents[1]   # 仓库根（脚本在 scripts/ 下）
 DXF_PATH = '/data/disk1/wwwroot/taf/uploads/550e8400-e29b-41d4-a716-446655440001/20260902_LAYOUT_FOR_IMPORT_ORTHO.dxf'
-PLACE_JSON = '/root/TAF/scripts/backup/placements_OS-NC-2026-001_20260903.json'
-MAKI_JSON = '/root/TAF/frontend/maki_symbols.json'
+PLACE_JSON = str(_ROOT / 'scripts/backup/placements_OS-NC-2026-001_20260903.json')
+MAKI_JSON = str(_ROOT / 'frontend/maki_symbols.json')
 OUT_DIR = '/data/disk1/wwwroot/taf/exports_dev'
 OUT_H = 2160          # 🔴 页面基准: 高度 2160 (宽度等比), 与 PPTX 3840×2160 页匹配
 DESIGN_W = 3840       # 观感设计基准宽 (字号/线宽按此定义, 输出时等比缩放)

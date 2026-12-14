@@ -19,7 +19,9 @@ import pathlib
 import subprocess
 import sys
 
-REPO = pathlib.Path('/root/TAF')
+# 仓库根从本文件位置推导（scripts/standards/x.py → 上溯三级），
+# 避免写死绝对路径：目录从 /root/TAF 迁到 /data/disk1/wwwroot/taf 后曾把每日作业整条打断。
+REPO = pathlib.Path(__file__).resolve().parents[2]
 CANON = REPO / 'scripts' / 'standards'
 EXPORT = CANON / 'taf-standards-export.py'
 LOCAL_BACKUP = pathlib.Path('/data/disk1/backups/taf')
